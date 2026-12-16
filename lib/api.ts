@@ -51,6 +51,11 @@ import type {
   TeamDto,
   UrgentSlotDto,
   VenueDto,
+  PendingRegistrationDto,
+  TrainingQuery,
+  TrainingRegistrationDto,
+  TrainingSeriesInput,
+  TrainingSessionDto,
 } from "@/types";
 import { getApiBaseUrl } from "@/lib/runtime-env";
 
@@ -663,5 +668,32 @@ export const api = {
       }),
     remove: (id: string) =>
       apiFetch<void>(`/admin/notifications/${id}`, { method: "DELETE" }),
+  },
+
+  // ---- Trainings (coach of the team, or admin) ----
+  trainings: {
+    sessions: (params: TrainingQuery = {}) =>
+      search<Paged<TrainingSessionDto>>("/staff/trainings/sessions", params),
+    pending: () =>
+      search<PendingRegistrationDto[]>("/staff/trainings/pending"),
+    roster: (sessionId: string) =>
+      apiFetch<TrainingRegistrationDto[]>(`/staff/trainings/sessions/${sessionId}/registrations`),
+    createSeries: (input: TrainingSeriesInput) =>
+      apiFetch<{ seriesId: string; sessions: number }>("/staff/trainings/series", { method: "POST", body: input }),
+    confirm: (registrationId: string) =>
+      apiFetch<void>(`/staff/trainings/registrations/${registrationId}/confirm`, { method: "POST" }),
+    decline: (registrationId: string) =>
+      apiFetch<void>(`/staff/trainings/registrations/${registrationId}/decline`, { method: "POST" }),
+    cancelSession: (sessionId: string, reason: string | null) =>
+      apiFetch<void>(`/staff/trainings/sessions/${sessionId}/cancel`, { method: "POST", body: { reason } }),
+    cancelSeries: (seriesId: string, reason: string | null) =>
+      apiFetch<{ cancelled: number }>(`/staff/trainings/series/${seriesId}/cancel`, { method: "POST", body: { reason } }),
+  },
+
+  // ---- Messaging ----
+  messaging: {
+    /** Creates the team's chat group (its players and coach), or adds the players who arrived since. */
+    syncTeamGroup: (teamId: string) =>
+      apiFetch<{ id: string }>(`/conversations/team/${teamId}`, { method: "POST" }),
   },
 };

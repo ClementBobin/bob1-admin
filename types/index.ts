@@ -15,3 +15,4 @@ export * from "./venue";
 export * from "./lookups";
 export * from "./query";
 export * from "./season";
+export * from "./training";

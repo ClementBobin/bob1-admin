@@ -1,6 +1,8 @@
 import {
   Bell,
   CalendarDays,
+  Dumbbell,
+  MessageCircle,
   CalendarRange,
   LayoutDashboard,
   MapPin,
@@ -33,6 +35,7 @@ export const adminNavGroups: NavGroup[] = [
       { href: "/matches", label: "Matchs", icon: CalendarDays },
       { href: "/divisions", label: "Divisions", icon: ShieldCheck },
       { href: "/teams", label: "Équipes", icon: Users },
+      { href: "/trainings", label: "Entraînements", icon: Dumbbell },
       { href: "/venues", label: "Lieux", icon: MapPin },
     ],
   },
@@ -57,6 +60,7 @@ export const adminNavGroups: NavGroup[] = [
     label: "Communication",
     icon: Bell,
     items: [
+      { href: "/messaging", label: "Messagerie", icon: MessageCircle },
       { href: "/notifications", label: "Historique des notifications", icon: Bell },
       { href: "/notifications/create", label: "Nouvelle notification", icon: Bell },
     ],
