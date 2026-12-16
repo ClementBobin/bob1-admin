@@ -1,3 +1,9 @@
+## [1.6.0](https://github.com/ClementBobin/bob1-admin/compare/v1.5.0...v1.6.0) (2026-12-16)
+
+### Features
+
+* **admin:** trainings (periods, registrations, cancellation) and team chat groups ([84ad1f1](https://github.com/ClementBobin/bob1-admin/commit/84ad1f1809d0413895cfb5040f6ea522b7841e08))
+
 ## [1.5.0](https://github.com/ClementBobin/bob1-admin/compare/v1.4.0...v1.5.0) (2026-11-25)
 
 ### Features
