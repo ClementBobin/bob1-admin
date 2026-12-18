@@ -1,3 +1,9 @@
+## [1.8.0](https://github.com/ClementBobin/bob1-admin/compare/v1.7.0...v1.8.0) (2026-12-18)
+
+### Features
+
+* **admin:** remove messaging feature and associated components ([916c27a](https://github.com/ClementBobin/bob1-admin/commit/916c27a7a44077d3c13d2d45d701920183f0230d))
+
 ## [1.7.0](https://github.com/ClementBobin/bob1-admin/compare/v1.6.0...v1.7.0) (2026-12-18)
 
 ### Features
