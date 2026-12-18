@@ -369,22 +369,24 @@ export const api = {
     create: (input: {
       name: string;
       divisionId: string;
-      coachName?: string | null;
-      coachUserId?: string | null;
+      /** Required: someone who already has an account (any role). Their name is copied from the account. */
+      coachUserId: string;
       logoUrl?: string | null;
       isActive?: boolean;
       trainingVenueId?: string | null;
+      /** False: the team's people do not use the app (no chat group). */
+      usesApp?: boolean;
     }) => apiFetch<TeamDto>("/admin/teams", { method: "POST", body: input }),
     update: (
       id: string,
       input: {
         name: string;
         divisionId: string;
-        coachName?: string | null;
-        coachUserId?: string | null;
+        coachUserId: string;
         logoUrl?: string | null;
         isActive?: boolean;
         trainingVenueId?: string | null;
+        usesApp?: boolean;
       },
     ) =>
       apiFetch<TeamDto>(`/admin/teams/${id}`, { method: "PUT", body: input }),
@@ -688,12 +690,5 @@ export const api = {
       apiFetch<void>(`/staff/trainings/sessions/${sessionId}/cancel`, { method: "POST", body: { reason } }),
     cancelSeries: (seriesId: string, reason: string | null) =>
       apiFetch<{ cancelled: number }>(`/staff/trainings/series/${seriesId}/cancel`, { method: "POST", body: { reason } }),
-  },
-
-  // ---- Messaging ----
-  messaging: {
-    /** Creates the team's chat group (its players and coach), or adds the players who arrived since. */
-    syncTeamGroup: (teamId: string) =>
-      apiFetch<{ id: string }>(`/conversations/team/${teamId}`, { method: "POST" }),
   },
 };

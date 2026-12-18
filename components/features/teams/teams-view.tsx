@@ -32,15 +32,13 @@ export function TeamsView() {
   const { items: apiTeams, loading, error, reload } = query;
   const { data: apiDivisions } = useApiData<DivisionDto[]>(() => api.divisions.all(), []);
   const { data: apiVenues } = useApiData<VenueDto[]>(() => api.venues.all(), []);
-  const { data: apiPeople } = useApiData<PersonDto[]>(
-    async () => (await api.people.list({ take: 200 })).items,
-    [],
-  );
+  const { data: apiPeople } = useApiData<PersonDto[]>(() => api.people.all(), []);
 
   const divisions = apiDivisions ?? [];
   const divisionOptions = divisions.map((division) => division.name);
   const venueOptions = (apiVenues ?? []).map((v) => ({ id: v.id, name: v.name }));
-  const staffOptions = (apiPeople ?? []).filter((p) => p.roles.includes("Staff")).map((p) => ({ id: p.id, name: fullName(p.firstName, p.lastName) }));
+  // The coach is anybody who has an account (any role): the email tells two people with the same name apart.
+  const coachOptions = (apiPeople ?? []).filter((p) => p.isActive).map((p) => ({ id: p.id, name: `${fullName(p.firstName, p.lastName)} · ${p.email}` }));
 
   useEffect(() => {
     const names = new Map(divisions.map((division) => [division.id, division.name]));
@@ -52,6 +50,7 @@ export function TeamsView() {
         division: names.get(team.divisionId) ?? "—",
         coach: team.coachName ?? "—",
         coachUserId: team.coachUserId ?? null,
+        usesApp: team.usesApp ?? true,
         logo: team.logoUrl ?? null,
         players: "—",
         status: team.isActive ? "Active" : "Archivée",
@@ -68,12 +67,17 @@ export function TeamsView() {
       return;
     }
 
+    if (!row.coachUserId) {
+      toast.error("Choisissez un coach parmi les personnes qui ont un compte.");
+      return;
+    }
+
     try {
       const teamData = {
         name: row.name,
         divisionId: division.id,
-        coachName: row.coach === "À désigner" ? undefined : row.coach,
-        coachUserId: row.coachUserId || undefined,
+        coachUserId: row.coachUserId,
+        usesApp: row.usesApp,
         logoUrl: row.logo || undefined,
         isActive: row.status === "Active",
         trainingVenueId: row.trainingVenueId || undefined,
@@ -125,7 +129,7 @@ export function TeamsView() {
         pageSize={query.pageSize}
         rowKey={(row) => row.id}
         minWidth={1000}
-        grid="1.5fr 1fr 1.2fr 1fr .9fr 36px"
+        grid="1.5fr 1fr 1.2fr 1fr .8fr .9fr 36px"
         emptyMessage={loading ? "Chargement des équipes…" : undefined}
         columns={[
           {
@@ -164,6 +168,11 @@ export function TeamsView() {
             render: (row) => row.trainingVenueName ?? <span className="text-soft">—</span>,
           },
           {
+            key: "usesApp",
+            label: "Application",
+            render: (row) => <Status tone={row.usesApp ? "success" : "neutral"}>{row.usesApp ? "Utilisée" : "Non utilisée"}</Status>,
+          },
+          {
             key: "status",
             label: "Statut",
             render: (row) => (
@@ -197,7 +206,7 @@ export function TeamsView() {
             row={sheet.editing}
             divisionOptions={divisionOptions}
             venueOptions={venueOptions}
-            staffOptions={staffOptions}
+            coachOptions={coachOptions}
             onSave={save}
           />
         )}

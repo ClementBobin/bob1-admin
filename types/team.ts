@@ -1,4 +1,4 @@
-export type TeamDto = { id: string; name: string; divisionId: string; coachName: string | null; coachUserId: string | null; logoUrl: string | null; isActive: boolean; trainingVenueId: string | null };
+export type TeamDto = { id: string; name: string; divisionId: string; coachName: string | null; coachUserId: string | null; logoUrl: string | null; isActive: boolean; trainingVenueId: string | null; usesApp: boolean };
 
 export type TeamRow = {
   id: string;
@@ -6,6 +6,7 @@ export type TeamRow = {
   division: string;
   coach: string;
   coachUserId: string | null;
+  usesApp: boolean;
   logo: string | null;
   players: string;
   status: string;

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Upload } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { EntityForm } from "@/components/shared/entity-form";
 import { FormField } from "@/components/shared/form-field";
 import { OptionSelect } from "@/components/shared/option-select";
@@ -15,18 +16,21 @@ export function TeamForm({
   row,
   divisionOptions,
   venueOptions,
-  staffOptions,
+  coachOptions,
   onSave,
 }: {
   row: TeamRow | null;
   divisionOptions: string[];
   venueOptions: NamedOption[];
-  staffOptions: NamedOption[];
+  coachOptions: NamedOption[];
   onSave: (row: TeamRow) => void;
 }) {
   const [name, setName] = useState(row?.name ?? "BOB1 U18 M");
   const [division, setDivision] = useState(row?.division ?? divisionOptions[0] ?? "U17 M");
-  const [coach, setCoach] = useState(row?.coach ?? "");
+  // The coach is picked among the people who have an account: a typed name that matches nobody is refused.
+  const initialCoach = coachOptions.find((o) => o.id === row?.coachUserId)?.name ?? "";
+  const [coach, setCoach] = useState(initialCoach);
+  const [usesApp, setUsesApp] = useState(row?.usesApp ?? true);
   const [status, setStatus] = useState(row?.status ?? "Active");
   const [logo, setLogo] = useState(row?.logo ?? "");
   const [trainingVenueId, setTrainingVenueId] = useState(row?.trainingVenueId ?? "");
@@ -38,14 +42,22 @@ export function TeamForm({
     if (divisionOptions.length > 0 && !divisionOptions.includes(division)) setDivision(divisionOptions[0]);
   }, [divisionOptions, division]);
 
+  // Coach options load asynchronously: show the saved coach once they are there.
+  useEffect(() => {
+    if (coach === "" && initialCoach !== "") setCoach(initialCoach);
+  }, [initialCoach, coach]);
+
+  const coachMatch = coachOptions.find((o) => o.name === coach);
+
   const submit = () => {
-    const staffMatch = staffOptions.find((s) => s.name === coach);
+    if (!coachMatch) return;
     onSave({
       id: row?.id ?? `t${Date.now()}`,
       name,
       division,
-      coach: coach || "À désigner",
-      coachUserId: staffMatch?.id ?? null,
+      coach: coachMatch.name.split(" · ")[0],
+      coachUserId: coachMatch.id,
+      usesApp,
       logo: logoPreview,
       players: row?.players ?? "0 joueur",
       status,
@@ -62,22 +74,37 @@ export function TeamForm({
       <FormField label="Division" full>
         {(id) => <OptionSelect id={id} value={division} onValueChange={setDivision} options={divisionOptions} />}
       </FormField>
-      <FormField label="Coach principal" full>
+      <FormField label="Coach principal (obligatoire)" full>
         {(id) => (
           <>
             <Input
               id={id}
               value={coach}
               onChange={(e) => setCoach(e.target.value)}
-              placeholder="Nom du coach (staff ou externe)"
-              list="staff-suggestions"
+              placeholder="Chercher une personne qui a un compte"
+              list="coach-suggestions"
+              required
+              aria-invalid={coach !== "" && !coachMatch}
             />
-            <datalist id="staff-suggestions">
-              {staffOptions.map((staff) => (
-                <option key={staff.id} value={staff.name} />
+            <datalist id="coach-suggestions">
+              {coachOptions.map((person) => (
+                <option key={person.id} value={person.name} />
               ))}
             </datalist>
+            {coach !== "" && !coachMatch && (
+              <p className="mt-1 text-[11px] text-danger">Choisissez une personne de la liste : un nom libre n'est pas accepté.</p>
+            )}
           </>
+        )}
+      </FormField>
+      <FormField label="Utilise l'application" full>
+        {(id) => (
+          <div className="flex items-center gap-3">
+            <Switch id={id} checked={usesApp} onCheckedChange={setUsesApp} />
+            <span className="text-[12px] text-muted-foreground">
+              {usesApp ? "Les joueurs et leurs parents utilisent l'application." : "Équipe hors application : pas de groupe de discussion."}
+            </span>
+          </div>
         )}
       </FormField>
       <FormField label="Statut" full>

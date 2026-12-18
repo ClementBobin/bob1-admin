@@ -2,7 +2,6 @@ import {
   Bell,
   CalendarDays,
   Dumbbell,
-  MessageCircle,
   CalendarRange,
   LayoutDashboard,
   MapPin,
@@ -60,7 +59,6 @@ export const adminNavGroups: NavGroup[] = [
     label: "Communication",
     icon: Bell,
     items: [
-      { href: "/messaging", label: "Messagerie", icon: MessageCircle },
       { href: "/notifications", label: "Historique des notifications", icon: Bell },
       { href: "/notifications/create", label: "Nouvelle notification", icon: Bell },
     ],
