@@ -1,3 +1,9 @@
+## [1.7.0](https://github.com/ClementBobin/bob1-admin/compare/v1.6.0...v1.7.0) (2026-12-18)
+
+### Features
+
+* **admin:** enhance team management with coach selection and app usage options ([8377975](https://github.com/ClementBobin/bob1-admin/commit/83779759bf42ebcfba1d9a2148ab2c486fec3934))
+
 ## [1.6.0](https://github.com/ClementBobin/bob1-admin/compare/v1.5.0...v1.6.0) (2026-12-16)
 
 ### Features
