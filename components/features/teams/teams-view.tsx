@@ -37,8 +37,8 @@ export function TeamsView() {
   const divisions = apiDivisions ?? [];
   const divisionOptions = divisions.map((division) => division.name);
   const venueOptions = (apiVenues ?? []).map((v) => ({ id: v.id, name: v.name }));
-  // The coach is anybody who has an account (any role): the email tells two people with the same name apart.
-  const coachOptions = (apiPeople ?? []).filter((p) => p.isActive).map((p) => ({ id: p.id, name: `${fullName(p.firstName, p.lastName)} · ${p.email}` }));
+  // An in-app team's coach must have an account with the Staff role: the email tells two people with the same name apart.
+  const coachOptions = (apiPeople ?? []).filter((p) => p.isActive && p.roles.includes("Staff")).map((p) => ({ id: p.id, name: `${fullName(p.firstName, p.lastName)} · ${p.email}` }));
 
   useEffect(() => {
     const names = new Map(divisions.map((division) => [division.id, division.name]));
@@ -48,7 +48,7 @@ export function TeamsView() {
         id: team.id,
         name: team.name,
         division: names.get(team.divisionId) ?? "—",
-        coach: team.coachName ?? "—",
+        coach: team.coachName ?? "",
         coachUserId: team.coachUserId ?? null,
         usesApp: team.usesApp ?? true,
         logo: team.logoUrl ?? null,
@@ -67,8 +67,8 @@ export function TeamsView() {
       return;
     }
 
-    if (!row.coachUserId) {
-      toast.error("Choisissez un coach parmi les personnes qui ont un compte.");
+    if (row.usesApp && !row.coachUserId) {
+      toast.error("Choisissez un coach parmi les membres du staff qui ont un compte.");
       return;
     }
 
@@ -76,7 +76,9 @@ export function TeamsView() {
       const teamData = {
         name: row.name,
         divisionId: division.id,
-        coachUserId: row.coachUserId,
+        // In-app team: the coach is a Staff account. Outside the app: a free name, no account link.
+        coachUserId: row.usesApp ? row.coachUserId : null,
+        coachName: row.usesApp ? null : row.coach.trim() || null,
         usesApp: row.usesApp,
         logoUrl: row.logo || undefined,
         isActive: row.status === "Active",
@@ -161,7 +163,7 @@ export function TeamsView() {
               </span>
             ),
           },
-          { key: "coach", label: "Coach", render: (row) => row.coach },
+          { key: "coach", label: "Coach", render: (row) => row.coach || "—" },
           {
             key: "trainingVenueName",
             label: "Lieu d'entraînement",

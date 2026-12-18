@@ -369,12 +369,14 @@ export const api = {
     create: (input: {
       name: string;
       divisionId: string;
-      /** Required: someone who already has an account (any role). Their name is copied from the account. */
-      coachUserId: string;
+      /** In-app team: required, an existing account with the Staff role (its name is copied from the account). */
+      coachUserId?: string | null;
+      /** Team outside the app: free text, optional. Ignored for an in-app team. */
+      coachName?: string | null;
       logoUrl?: string | null;
       isActive?: boolean;
       trainingVenueId?: string | null;
-      /** False: the team's people do not use the app (no chat group). */
+      /** False: the team's people do not use the app (its coach can then be a free name). */
       usesApp?: boolean;
     }) => apiFetch<TeamDto>("/admin/teams", { method: "POST", body: input }),
     update: (
@@ -382,7 +384,8 @@ export const api = {
       input: {
         name: string;
         divisionId: string;
-        coachUserId: string;
+        coachUserId?: string | null;
+        coachName?: string | null;
         logoUrl?: string | null;
         isActive?: boolean;
         trainingVenueId?: string | null;

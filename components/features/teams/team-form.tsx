@@ -27,10 +27,12 @@ export function TeamForm({
 }) {
   const [name, setName] = useState(row?.name ?? "BOB1 U18 M");
   const [division, setDivision] = useState(row?.division ?? divisionOptions[0] ?? "U17 M");
-  // The coach is picked among the people who have an account: a typed name that matches nobody is refused.
+  const [usesApp, setUsesApp] = useState(row?.usesApp ?? true);
+  // In-app team: the coach is picked among the Staff accounts (a typed name that matches nobody is refused).
   const initialCoach = coachOptions.find((o) => o.id === row?.coachUserId)?.name ?? "";
   const [coach, setCoach] = useState(initialCoach);
-  const [usesApp, setUsesApp] = useState(row?.usesApp ?? true);
+  // Team outside the app: the coach is whatever name the admin types, and can be left empty.
+  const [externalCoach, setExternalCoach] = useState(row && !row.usesApp ? row.coach : "");
   const [status, setStatus] = useState(row?.status ?? "Active");
   const [logo, setLogo] = useState(row?.logo ?? "");
   const [trainingVenueId, setTrainingVenueId] = useState(row?.trainingVenueId ?? "");
@@ -50,13 +52,13 @@ export function TeamForm({
   const coachMatch = coachOptions.find((o) => o.name === coach);
 
   const submit = () => {
-    if (!coachMatch) return;
+    if (usesApp && !coachMatch) return;
     onSave({
       id: row?.id ?? `t${Date.now()}`,
       name,
       division,
-      coach: coachMatch.name.split(" · ")[0],
-      coachUserId: coachMatch.id,
+      coach: usesApp ? (coachMatch?.name.split(" · ")[0] ?? "") : externalCoach.trim(),
+      coachUserId: usesApp ? (coachMatch?.id ?? null) : null,
       usesApp,
       logo: logoPreview,
       players: row?.players ?? "0 joueur",
@@ -74,35 +76,45 @@ export function TeamForm({
       <FormField label="Division" full>
         {(id) => <OptionSelect id={id} value={division} onValueChange={setDivision} options={divisionOptions} />}
       </FormField>
-      <FormField label="Coach principal (obligatoire)" full>
-        {(id) => (
-          <>
+      <FormField label={usesApp ? "Coach principal (obligatoire)" : "Coach principal (facultatif)"} full>
+        {(id) =>
+          usesApp ? (
+            <>
+              <Input
+                id={id}
+                value={coach}
+                onChange={(e) => setCoach(e.target.value)}
+                placeholder="Chercher un membre du staff qui a un compte"
+                list="coach-suggestions"
+                required
+                aria-invalid={coach !== "" && !coachMatch}
+              />
+              <datalist id="coach-suggestions">
+                {coachOptions.map((person) => (
+                  <option key={person.id} value={person.name} />
+                ))}
+              </datalist>
+              {coach !== "" && !coachMatch && (
+                <p className="mt-1 text-[11px] text-danger">Choisissez un membre du staff dans la liste : un nom libre n'est pas accepté.</p>
+              )}
+            </>
+          ) : (
             <Input
               id={id}
-              value={coach}
-              onChange={(e) => setCoach(e.target.value)}
-              placeholder="Chercher une personne qui a un compte"
-              list="coach-suggestions"
-              required
-              aria-invalid={coach !== "" && !coachMatch}
+              value={externalCoach}
+              onChange={(e) => setExternalCoach(e.target.value)}
+              placeholder="Nom du coach (libre)"
+              maxLength={100}
             />
-            <datalist id="coach-suggestions">
-              {coachOptions.map((person) => (
-                <option key={person.id} value={person.name} />
-              ))}
-            </datalist>
-            {coach !== "" && !coachMatch && (
-              <p className="mt-1 text-[11px] text-danger">Choisissez une personne de la liste : un nom libre n'est pas accepté.</p>
-            )}
-          </>
-        )}
+          )
+        }
       </FormField>
       <FormField label="Utilise l'application" full>
         {(id) => (
           <div className="flex items-center gap-3">
             <Switch id={id} checked={usesApp} onCheckedChange={setUsesApp} />
             <span className="text-[12px] text-muted-foreground">
-              {usesApp ? "Les joueurs et leurs parents utilisent l'application." : "Équipe hors application : pas de groupe de discussion."}
+              {usesApp ? "Les joueurs et leurs parents utilisent l'application : le coach doit être un membre du staff avec un compte." : "Équipe hors application : le coach peut être n'importe quel nom, ou rester vide."}
             </span>
           </div>
         )}
