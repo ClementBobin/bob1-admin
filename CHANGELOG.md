@@ -1,3 +1,9 @@
+## [1.9.0](https://github.com/ClementBobin/bob1-admin/compare/v1.8.0...v1.9.0) (2026-12-18)
+
+### Features
+
+* **admin:** update team management to differentiate coach selection for in-app and external teams ([70712df](https://github.com/ClementBobin/bob1-admin/commit/70712df997683388976403b39d39f2a03b90f844))
+
 ## [1.8.0](https://github.com/ClementBobin/bob1-admin/compare/v1.7.0...v1.8.0) (2026-12-18)
 
 ### Features
